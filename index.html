@@ -236,7 +236,7 @@
 
   <p class="hint" id="usage-hint">
     Кликните по карточке, затем по уровню или нажмите <kbd>1</kbd>–<kbd>7</kbd> / <kbd>S</kbd>–<kbd>F</kbd>.
-    Несколько карточек — с <kbd>Ctrl</kbd>+клик. В поиске нажмите <kbd>Enter</kbd>, чтобы выбрать первый результат.
+    Несколько карточек — с <kbd>Ctrl</kbd>+клик. В поиске нажмите <kbd>Enter</kbd>, чтобы выбрать первый результат; <kbd>Enter</kbd> при выбранной карточке снимает выбор.
     <kbd>Delete</kbd> возвращает выбранное в пул, <kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет действие. Порядок в уровне: выберите карточку и нажмите <kbd>←</kbd> / <kbd>→</kbd> (или <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>).
   </p>
 
@@ -893,8 +893,8 @@ window.TIER_MOVIE_DATA = ["12 Angry Men","Eternal Sunshine of the Spotless Mind"
     moveNextBtn.disabled = !placedInfo || placedInfo.index >= placedInfo.length - 1;
 
     selectionBarEl.hidden = selected.size === 0;
-    if (selected.size === 1) selectionCountEl.textContent = 'Выбран 1 фильм — уровень: 1–7 или клик, порядок: ← / → (или кнопки Раньше / Позже)';
-    else if (selected.size > 1) selectionCountEl.textContent = 'Выбрано фильмов: ' + selected.size + ' — кликните по уровню или нажмите 1–7';
+    if (selected.size === 1) selectionCountEl.textContent = 'Выбран 1 фильм — уровень: 1–7 или клик, порядок: ← / →, Enter — снять выбор';
+    else if (selected.size > 1) selectionCountEl.textContent = 'Выбрано фильмов: ' + selected.size + ' — кликните по уровню или нажмите 1–7; Enter — снять выбор';
   }
 
   function render() {
@@ -1160,7 +1160,12 @@ window.TIER_MOVIE_DATA = ["12 Angry Men","Eternal Sunshine of the Spotless Mind"
     }
 
     if (isSearch) {
-      if (e.key === 'Enter') { e.preventDefault(); selectFirstMatch(); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (selected.size) { clearSelection(); return; }
+        selectFirstMatch();
+        return;
+      }
       if (selected.size && /^[1-9]$/.test(e.key)) {
         var idx = parseInt(e.key, 10) - 1;
         if (idx >= 0 && idx < state.tiers.length) { e.preventDefault(); placeTierByIndex(idx); }
@@ -1172,10 +1177,17 @@ window.TIER_MOVIE_DATA = ["12 Angry Men","Eternal Sunshine of the Spotless Mind"
 
     if (isEditable) return;
 
-    if (e.key === 'Enter' && query.trim() && !(target && target.tagName === 'BUTTON')) {
-      e.preventDefault();
-      selectFirstMatch();
-      return;
+    if (e.key === 'Enter' && !(target && target.tagName === 'BUTTON')) {
+      if (selected.size) {
+        e.preventDefault();
+        clearSelection();
+        return;
+      }
+      if (query.trim()) {
+        e.preventDefault();
+        selectFirstMatch();
+        return;
+      }
     }
 
     if (!selected.size) return;
