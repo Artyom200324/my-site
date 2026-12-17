@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кино-тирлист 2060 — быстрая расстановка</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-soft: #151821;
+    --panel: #1b1f2b;
+    --panel-2: #232838;
+    --line: #2e3447;
+    --text: #f3efe6;
+    --muted: #9ba2b5;
+    --gold: #e7b24c;
+    --gold-ink: #211806;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1100px 520px at 50% -12%, rgba(231, 178, 76, .11), transparent 62%), var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .shell { max-width: 1240px; margin: 0 auto; padding: 0 20px 64px; }
+  .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 26px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .brand-mark {
+    flex: 0 0 auto; width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #f2c766, #d99a2b); color: var(--gold-ink);
+    font: 700 30px/1 Georgia, "Times New Roman", serif; box-shadow: 0 10px 24px rgba(231, 178, 76, .25);
+  }
+  h1 { margin: 0; font: 700 30px/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 72ch; }
+  .stats { display: flex; gap: 10px; flex: 0 0 auto; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .stat b { color: var(--text); font-size: 15px; margin-left: 4px; }
+  .controls {
+    position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin: 0 -20px; padding: 12px 20px; background: rgba(15, 17, 23, .92); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .search-wrap { position: relative; flex: 1 1 260px; min-width: 200px; display: flex; align-items: center; }
+  .search-wrap svg { position: absolute; left: 12px; width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
+  #search {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--text);
+    font: inherit; padding: 9px 36px 9px 37px; transition: border-color .15s, box-shadow .15s;
+  }
+  #search::placeholder { color: #7b8296; }
+  #search:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(231, 178, 76, .16); }
+  #search::-webkit-search-cancel-button { display: none; }
+  #search-clear {
+    position: absolute; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  #search-clear:hover { background: var(--panel-2); color: var(--text); }
+  .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font: 600 13.5px/1 "Segoe UI", system-ui, sans-serif; padding: 10px 13px; border-radius: 10px; cursor: pointer;
+    white-space: nowrap; transition: background .15s, transform .08s, border-color .15s;
+  }
+  .btn:hover { background: #2b3144; border-color: #3b4258; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-gold { background: linear-gradient(145deg, #f0c35f, #dda535); border-color: transparent; color: var(--gold-ink); }
+  .btn-gold:hover { background: linear-gradient(145deg, #f5cd72, #e4ad3d); border-color: transparent; }
+  .btn-small { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+  .hint { margin: 12px 0 14px; color: var(--muted); font-size: 13px; }
+  kbd {
+    display: inline-block; min-width: 20px; text-align: center; padding: 1px 5px; border-radius: 5px;
+    border: 1px solid #3a4155; border-bottom-width: 2px; background: var(--panel-2); color: #dfe3ee;
+    font: 600 11.5px/1.4 "Segoe UI", system-ui, sans-serif; white-space: nowrap;
+  }
+  .selection-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px; padding: 10px 14px; border: 1px solid rgba(231, 178, 76, .5); border-radius: 12px;
+    background: rgba(231, 178, 76, .1); color: #f6dfae; font-size: 13.5px; font-weight: 600;
+  }
+  .selection-bar .btn { border-color: rgba(231, 178, 76, .4); background: rgba(231, 178, 76, .12); color: #f6dfae; }
+  .board { display: flex; flex-direction: column; gap: 10px; }
+  .tier-row {
+    display: grid; grid-template-columns: 160px minmax(0, 1fr); min-height: 104px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: border-color .15s, box-shadow .15s;
+  }
+  .tier-row.is-target { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 0 4px rgba(231, 178, 76, .12); cursor: pointer; }
+  .tier-row.is-dragover { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 0 4px rgba(231, 178, 76, .16); }
+  .tier-row.is-dragover .tier-body { background: rgba(231, 178, 76, .08); }
+  .tier-label {
+    background: var(--tier, #4b556d); color: var(--tier-ink, #111); padding: 12px 12px 12px 14px;
+    display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0;
+  }
+  .tier-key-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tier-key { font: 700 28px/1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+  .tier-count { font: 700 12px/1 "Segoe UI", system-ui, sans-serif; background: rgba(0, 0, 0, .18); border-radius: 999px; padding: 4px 7px; }
+  .tier-label-input {
+    width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 1px dashed transparent; border-radius: 3px;
+    padding: 2px 0; color: inherit; font: 700 13px/1.25 "Segoe UI", system-ui, sans-serif; text-overflow: ellipsis;
+  }
+  .tier-label-input:hover { border-bottom-color: rgba(0, 0, 0, .32); }
+  .tier-label-input:focus { outline: none; border-bottom-color: rgba(0, 0, 0, .55); background: rgba(255, 255, 255, .24); }
+  .tier-body { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 8px; padding: 10px 12px; min-height: 104px; transition: background .15s; }
+  .tier-empty { color: #7f879c; font-size: 13px; padding: 26px 6px; user-select: none; }
+  .card {
+    position: relative; display: flex; flex-direction: column; flex: 0 0 80px; width: 80px; padding: 3px;
+    border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+    user-select: none; scroll-margin-top: 190px; scroll-margin-bottom: 90px;
+    transition: transform .12s, background .12s, box-shadow .12s, opacity .12s;
+  }
+  .card:hover { background: rgba(255, 255, 255, .055); transform: translateY(-2px); }
+  .card.is-selected { background: rgba(231, 178, 76, .14); box-shadow: inset 0 0 0 2px var(--gold); transform: translateY(-3px); }
+  .card.is-selected .poster::after {
+    content: "✓"; position: absolute; top: 5px; right: 5px; z-index: 2; width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--gold); color: var(--gold-ink);
+    font: 700 13px/1 "Segoe UI", sans-serif; box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  }
+  .card.dragging { opacity: .38; }
+  .poster {
+    position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 7px; overflow: hidden;
+    background: linear-gradient(145deg, #3d4661, #252b3d); box-shadow: 0 5px 12px rgba(0, 0, 0, .32);
+  }
+  .poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .poster-mono { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px/1 Georgia, "Times New Roman", serif; color: rgba(255, 255, 255, .72); }
+  .poster.sprite-fallback { background-image: var(--poster-sheet, none); background-size: 5000% 4200%; background-repeat: no-repeat; background-color: #2a3042; }
+  .card-title {
+    margin-top: 4px; font-size: 10px; font-weight: 600; line-height: 1.22; color: #ebe6da;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  }
+  .pool-section { margin-top: 24px; }
+  .pool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pool-head h2 { margin: 0; font: 700 19px/1.2 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+  .pool-counter { color: var(--muted); font: 600 13px/1 "Segoe UI", system-ui, sans-serif; margin-left: 6px; vertical-align: middle; }
+  .pool-zone {
+    border: 1px dashed #363d52; border-radius: var(--radius); background: var(--bg-soft); padding: 12px;
+    min-height: 120px; transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .pool-zone.is-target, .pool-zone.is-dragover {
+    border-color: var(--gold); border-style: solid; box-shadow: inset 0 0 0 1px var(--gold);
+    background: rgba(231, 178, 76, .06); cursor: pointer;
+  }
+  .pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 7px; min-height: 106px; }
+  .pool .card { flex: none; width: 100%; }
+  .empty-note { margin: 4px 2px 8px; color: var(--muted); font-size: 13.5px; }
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 14px 0 4px; }
+  .page-numbers { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .page-btn {
+    min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); border-radius: 8px; font: 600 13px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  }
+  .page-btn:hover:not(:disabled):not(.is-active) { background: #2b3144; }
+  .page-btn.is-active { background: var(--gold); border-color: transparent; color: var(--gold-ink); cursor: default; }
+  .page-btn:disabled { opacity: .4; cursor: default; }
+  .page-info { color: var(--muted); font-size: 12.5px; margin: 0 4px; white-space: nowrap; }
+  .pool-zone { scroll-margin-top: 130px; }
+  .footer-note { margin-top: 26px; color: #757d92; font-size: 12.5px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 16px); max-width: calc(100vw - 32px);
+    padding: 10px 16px; border-radius: 999px; background: #f4efe4; color: #17191f; font-size: 13.5px; font-weight: 600;
+    text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 760px) {
+    .shell { padding: 0 12px 48px; }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 0 12px; }
+    .brand { gap: 12px; }
+    .brand-mark { width: 44px; height: 44px; font-size: 25px; border-radius: 11px; }
+    h1 { font-size: 24px; }
+    .tagline { font-size: 13px; }
+    .controls { margin: 0 -12px; padding: 10px 12px; gap: 8px; }
+    .search-wrap { flex-basis: 100%; }
+    .button-row { width: 100%; gap: 6px; }
+    .button-row .btn { flex: 1 1 auto; padding: 9px 8px; font-size: 12px; }
+    .hint { font-size: 12px; }
+    .tier-row { grid-template-columns: 88px minmax(0, 1fr); min-height: 94px; }
+    .tier-label { padding: 10px 8px 10px 10px; gap: 5px; }
+    .tier-key { font-size: 23px; }
+    .tier-label-input { font-size: 11px; }
+    .tier-body { min-height: 94px; padding: 8px; gap: 4px; }
+    .tier-empty { font-size: 11.5px; padding: 22px 4px; }
+    .card { flex-basis: 68px; width: 68px; padding: 3px; }
+    .card-title { font-size: 10px; }
+    .pool { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; }
+    .pool-zone { padding: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <div>
+        <h1>Кино-тирлист 2060</h1>
+        <p class="tagline">7 уровней и все 2060 фильмов шаблона с обложками. Выберите карточку и отправьте её в уровень одним кликом или клавишей — без долгого перетаскивания.</p>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span class="stat">В пуле <b id="pool-count">2060</b></span>
+      <span class="stat">Расставлено <b id="placed-count">0</b></span>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Управление тирлистом">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.2-3.2"></path>
+      </svg>
+      <input id="search" type="search" placeholder="Поиск среди 2060 фильмов (название на английском)" autocomplete="off" aria-label="Поиск фильма">
+      <button id="search-clear" type="button" aria-label="Очистить поиск" hidden>×</button>
+    </div>
+    <div class="button-row">
+      <button id="undo-btn" class="btn" type="button" title="Отменить последнее действие (Ctrl+Z)">↶ Отменить</button>
+      <button id="reset-btn" class="btn" type="button" title="Вернуть все карточки в пул">↺ Сбросить</button>
+      <button id="export-btn" class="btn" type="button" title="Сохранить тирлист в JSON">↓ Экспорт</button>
+      <button id="import-btn" class="btn" type="button" title="Загрузить тирлист из JSON">↑ Импорт</button>
+      <input id="import-file" type="file" accept="application/json,.json" aria-label="Файл тирлиста в формате JSON" hidden>
+      <button id="png-btn" class="btn btn-gold" type="button" title="Скачать PNG с обложками">Скачать PNG</button>
+    </div>
+  </section>
+
+  <p class="hint" id="usage-hint">
+    Кликните по карточке, затем по уровню или нажмите <kbd>1</kbd>–<kbd>7</kbd> / <kbd>S</kbd>–<kbd>F</kbd>.
+    Несколько карточек — с <kbd>Ctrl</kbd>+клик. В поиске нажмите <kbd>Enter</kbd>, чтобы выбрать первый результат.
+    <kbd>Delete</kbd> возвращает выбранное в пул, <kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет действие.
+  </p>
+
+  <main>
+    <div id="selection-bar" class="selection-bar" hidden>
+      <span id="selection-count"></span>
+      <button id="clear-selection" class="btn btn-small" type="button">Снять выбор</button>
+    </div>
+
+    <section id="board" class="board" aria-label="Уровни тирлиста"></section>
+
+    <section class="pool-section" aria-labelledby="pool-title">
+      <div class="pool-head">
+        <h2 id="pool-title">Не распределено <span id="pool-counter" class="pool-counter">2060</span></h2>
+        <button id="random-btn" class="btn btn-small" type="button">Случайный фильм</button>
+      </div>
+      <div id="pool-zone" class="pool-zone">
+        <div id="pool" class="pool" aria-label="Не распределённые фильмы"></div>
+        <p id="pool-empty" class="empty-note" hidden>Все фильмы распределены. Нажмите «Сбросить», чтобы начать заново.</p>
+        <div id="pagination" class="pagination" hidden>
+          <button id="page-prev" class="btn btn-small" type="button">← Назад</button>
+          <div id="page-numbers" class="page-numbers" role="navigation" aria-label="Страницы пула"></div>
+          <button id="page-next" class="btn btn-small" type="button">Вперёд →</button>
+          <span id="page-info" class="page-info"></span>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">Обложки 150×225 встроены в covers-data.js и работают без папки covers; PNG рисуется из них в нативном разрешении 150×225. Пул листается по 120 карточек.</p>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.TIER_MOVIE_DATA = ["12 Angry Men","Eternal Sunshine of the Spotless Mind","2001 a Space Odyssey","A Brighter Summer Day","A Clockwork Orange","A Dogs Will","A Silent Voice","Alien","All About Eve","Amadeus","American Beauty","American History X","Apocalypse Now","Avengers Endgame","Avengers Infinity War","Back to the Future","Baraka","Barry Lyndon","Bicycle Thieves","Bo Burnham Inside","Call Me by Your Name","Capernaum","Casablanca","Casino","Cinema Paradiso","Citizen Kane","City Lights","City of God","Coco","Come and See","Cruella","David Attenborough a Life on Our Planet","Dead Poets Society","Dear Zachary","Dial M for Murder","Django Unchained","Dou Kyu Sei","Double Indemnity","Dr Strangelove Or","Dune Part Two","Ennio","Evangelion 3010 Thrice Upon a Time","Fight Club","Five Feet Apart","Flipped","For a Few Dollars More","Ford V Ferrari","Forrest Gump","Full Metal Jacket","Gifted","Gladiator","Good Will Hunting","Goodfellas","Grave of the Fireflies","Green Book","Guillermo Del Toros Pinocchio","Hachi a Dogs Tale","Hacksaw Ridge","Harakiri","Harry Potter and the Deathly Hallows Part 2","Harry Potter and the Prisoner of Azkaban","Hidden Figures","High and Low","Hope","Hotarubi No Mori E","Howls Moving Castle","I Want to Eat Your Pancreas","Ikiru","Impossible Things","In the Mood for Love","Incendies","Inception","Inglourious Basterds","Interstellar","Its a Wonderful Life","Jojo Rabbit","Joker","Josee the Tiger and the Fish","Klaus","Life Is Beautiful","Lion","Lock Stock and Two Smoking Barrels","Lon the Professional","Love Simon","Maquia","Memento","Memories of Murder","Metropolis","Modern Times","Mommy","My Neighbor Totoro","Night and Fog","Oldboy","Once Upon a Time in America","Once Upon a Time in the West","One Flew Over the Cuckoos Nest","Oppenheimer","Parasite","Paris Texas","Paths of Glory","Perfect Blue","Persona","Pride and Prejudice","Primal Tales of Savagery","Princess Mononoke","Prisoners","Psycho","Pulp Fiction","Puss in Boots the Last Wish","Radical","Ran","Rascal Does Not Dream of a Dreaming Girl","Rashomon","Rear Window","Red Beard","Requiem for a Dream","Reservoir Dogs","Room","Sansho the Bailiff","Saving Private Ryan","Scarface","Schindlers List","se7en","Seven Samurai","Shutter Island","Silenced","Singin in the Rain","Smile 2","Society of the Snow","Some Like It Hot","Soul","Sound of Freedom","Spider Man Across the Spider Verse","Spider Man Into the Spider Verse","Spirited Away","Star Wars","Sunset Boulevard","Taxi Driver","Terminator 2 Judgment Day","The Apartment","The Boy the Mole the Fox and the Horse","The Dark Knight","The Departed","The Empire Strikes Back","The End of Evangelion","The Father","The Godfather Part II","The Godfather","The Good the Bad and the Ugly","The Grand Budapest Hotel","The Great Dictator","The Green Mile","The Handmaiden","The Help","The Hunt","The Intouchables","The Kid","The Legend of 1900","The Legend of Hei","The Lion King","The Lord of the Rings the Fellowship of the Ring","The Lord of the Rings the Return of the King","The Lord of the Rings the Two Towers","The Matrix","The Pianist","The Prestige","The Seventh Seal","The Shawshank Redemption","The Shop Around the Corner","The Silence of the Lambs","The Sting","The Tale of the Princess Kaguya","The Thing","The Truman Show","The Usual Suspects","The Wild Robot","The Wolf of Wall Street","There Will Be Blood","Three Billboards Outside Ebbing Missouri","Togo","Tokyo Story","Top Gun Maverick","Transformers One","Vertigo","Violet Evergarden","Walle","We All Loved Each Other so Much","Whiplash","Wild Strawberries","Witness for the Prosecution","Wolf Children","Wolfwalkers","Woman in the Dunes","Wonder","Yojimbo","Your Name","Zack Snyders Justice League","Years a Slave","zzzzz-17331462241917.png","Idiots","A Beautiful Mind","A Bronx Tale","A Man Called Otto","A Walk to Remember","About Time","Ace in the Hole","Akira","Aliens","Amlie","Anatomy of a Murder","Annie Hall","Arthur the King","Autumn Sonata","Awakenings","Back to the Future Part II","Back to the Future Part III","Batman Begins","Beauty and the Beast","Before Midnight","Before Sunrise","Before Sunset","Ben Hur","Big Fish","Big Hero 6","Black Swan","Blade Runner","Bohemian Rhapsody","Braveheart","Brokeback Mountain","Captain Fantastic","Carlitos Way","Castle in the Sky","Catch Me If You Can","Charade","Chinatown","Chungking Express","Coda","Cool Hand Luke","Coraline","Dallas Buyers Club","Dancer in the Dark","Dances with Wolves","Deadpool and Wolverine","Die Hard","Do the Right Thing","Dog Day Afternoon","Dogville","Donnie Darko","Dune","Edward Scissorhands","Emancipation","Everything Everywhere All at Once","Fail Safe","Fantastic Mr Fox","Fargo","Fiddler on the Roof","Finch","Finding Nemo","Fried Green Tomatoes","Ghost in the Shell","Gone Girl","Gone with the Wind","Gran Torino","Gran Turismo","Guardians of the Galaxy","Guardians of the Galaxy Vol 2","Guardians of the Galaxy Vol 3","Guy Ritchies the Covenant","Harry Potter and the Philosophers Stone","Harry Potter and the Chamber of Secrets","Harry Potter and the Order of the Phoenix","Harry Potter and the Goblet of Fire","Harry Potter and the Half Blood Prince","Harry Potter and the Deathly Hallows Part 1","Heat","Her","High Noon","Hotel Rwanda","How to Train Your Dragon","How to Train Your Dragon 2","How to Train Your Dragon the Hidden World","Hustle","In the Name of the Father","In This Corner of the World","Indiana Jones and the Temple of Doom","Indiana Jones and the Last Crusade","Inherit the Wind","Inside Out","Into the Wild","Isle of Dogs","John Wick","John Wick Chapter 2","John Wick Chapter 3 — Parabellum","John Wick Chapter 4","Jurassic Park","Kill Bill Vol 1","Kill Bill Vol 2","Knives Out","La Confidential","La La Land","Lawrence of Arabia","Life of Brian","Little Miss Sunshine","Little Women","Logan","Love Rosie","Loving Vincent","Luca","Magnolia","Manhattan","Marriage Story","Me Before You","Million Dollar Baby","Miracle in Cell No 7","Misery","Monsieur Verdoux","Monster","Monsters Inc","Monty Python and the Holy Grail","Moonrise Kingdom","Mr Smith Goes to Washington","Mulan","Mulholland Drive","Mystic River","Nightcrawler","Nimona","No Country for Old Men","Nobody","North by Northwest","On the Waterfront","One Life","Onward","Paper Moon","Papillon","Past Lives","Philadelphia","Pirates of the Caribbean the Curse of the Black Pearl","Platoon","Poor Things","Prey","Raging Bull","Raiders of the Lost Ark","Rain Man","Ratatouille","Raya and the Last Dragon","Rebecca","Return of the Jedi","Rocky","Roman Holiday","Rosemarys Baby","Rush","Sanjuro","Scent of a Woman","Selena","Short Term 12","Shrek","Sing","Sing 2","Sleuth","Slumdog Millionaire","Snatch","Spider Man Homecoming","Spider Man Far from Home","Spider Man No Way Home","Spirit Stallion of the Cimarron","Spotlight","Stand by Me","Straight Outta Compton","Tetris","Suzume","The Avengers","The Big Lebowski","The Blind Side","The Blues Brothers","The Boy and the Beast","The Boy in the Striped Pyjamas","The Breadwinner","The Breakfast Club","The Bridge on the River Kwai","The Bridges of Madison County","Things I Hate About You","A Dogs Purpose","A Few Good Men","A Little Princess","Aftersun","Aladdin","All the Presidents Men","American Gangster","Anastasia","Apocalypto","Army of Darkness","Arrival","Atonement","Avatar","Avatar the Way of Water","Beasts of No Nation","Being There","Billy Elliot","Blade Runner 2049","Blood Diamond","Blue Velvet","Boogie Nights","Boyz N the Hood","Brazil","Breakfast at Tiffanys","Butch Cassidy and the Sundance Kid","Captain America the First Avenger","Captain America the Winter Soldier","Captain America Civil War","Captain Phillips","Casino Royale","Cast Away","Cat on a Hot Tin Roof","Changeling","Children of Men","Cinderella Man","Coach Carter","Corpse Bride","Dark Waters","Deadpool","Deadpool 2","Desert Flower","Detachment","Doctor Zhivago","Donnie Brasco","Drive","East of Eden","Edge of Tomorrow","Elemental","Encanto","Evil Dead II","Ex Machina","Fatherhood","Ferris Buellers Day Off","Fireproof","Five Nights at Freddys","Fury","Gandhi","Gattaca","Get Out","Girl Interrupted","Godzilla vs Kong","Groundhog Day","Guess Whos Coming to Dinner","Halloween","Harvey","Hot Fuzz","Hunt for the Wilderpeople","I Am Sam","In the Heat of the Night","Inside Out 2","Iron Man","Iron Man 2","Iron Man 3","Jaws","Jfk","King Kong","King Richard","Kingsman the Secret Service","Kingsman the Golden Circle","Kramer vs Kramer","Kubo and the Two Strings","Lost Highway","Mad Max Fury Road","Malcolm X","Manchester by the Sea","Mary Poppins","Maurice","Me and Earl and the Dying Girl","Memoirs of a Geisha","Mission Impossible","Mission Impossible II","Mission Impossible III","Mission Impossible — Ghost Protocol","Mission Impossible — Rogue Nation","Mission Impossible — Fallout","Mission Impossible — Dead Reckoning Part One","Mississippi Burning","Moana","Moulin Rouge","Mysterious Skin","Night of the Living Dead","October Sky","Planet of the Apes","Predator","Primal Fear","Ready Player One","Remember the Titans","Searching","Secrets and Lies","Seven Pounds","Shang Chi","Shaun of the Dead","Sleepers","Spartacus","Spies in Disguise","Synecdoche New York","Tangled","The Bad Guys","The Batman","The Big Heat","The Black Phone","The Book of Life","The Butterfly Effect","The Call of the Wild","The Childrens Hour","The Circus","The Color Purple","The Conjuring","The Conjuring 2","The Conjuring the Devil Made Me Do It","The Count of Monte Cristo","The Crow","The Curious Case of Benjamin Button","The Danish Girl","The Dark Knight Rises","The Deer Hunter","The Dirty Dozen","The Emperors New Groove","The Evil Dead","The Exorcist","The Fabelmans","The Fall","The Fault in Our Stars","The Game","The Gold Rush","The Gentlemen","The Graduate","The Great Escape","The Greatest Showman","The Hateful Eight","The Hidden Fortress","The Hobbit an Unexpected Journey","The Hobbit the Desolation of Smaug","The Hobbit the Battle of the Five Armies","The Holdovers","The Hustler","The Imitation Game","The Incredibles","The Irishman","The Iron Giant","The Kings Man","The Kings Speech","The Kissing Booth","The Kissing Booth 2","The Kissing Booth 3","The Last Emperor","The Last Picture Show","The Last Samurai","The Little Prince","The Longest Day","The Longest Ride","The Martian","The Mitchells vs the Machines","The Nightmare Before Christmas","The Notebook","The Others","The Ox Bow Incident","The Perks of Being a Wallflower","The Philadelphia Story","The Princess Bride","The Pursuit of Happyness","The Searchers","The Sixth Sense","The Sound of Music","The Straight Story","The Super Mario Bros Movie","The Ten Commandments","The Tenant","The Terminator","The Theory of Everything","The Trial of the Chicago 7","The Untouchables","The Warriors","The Whale","The Wild Bunch","The Wizard of Oz","The Woman King","The Worlds End","The Worlds Fastest Indian","Thelma and Louise","Thor","Thor the Dark World","Thor Ragnarok","Threads","Throne of Blood","Tick Tick Boom","Titanic","To All the Boys Ive Loved Before","To All the Boys Always and Forever","A Christmas Carol","A Night at the Opera","A Perfect World","A Quiet Place","A Quiet Place Part II","A Star Is Born","After Hours","All That Jazz","Almost Famous","Apollo 13","Baby Driver","Bad Boys","Bad Boys II","Bad Boys for Life","Bad Boys Ride or Die","Badlands","Barton Fink","Batman Mask of the Phantasm","Birdman","Blackkklansman","Bonnie and Clyde","Bowling for Columbine","Boyhood","Bram Stokers Dracula","Bride of Frankenstein","Bringing Up Baby","Bullet Train","Cape Fear","Carol","Chaplin","Crimes and Misdemeanors","Dark Phoenix","Dawn of the Dead","Days of Heaven","Dirty Harry","District 9","Dunkirk","Ed Wood","Elvis","Empire of the Sun","Et","Erin Brockovich","Extraction","Extraction 2","Eyes Wide Shut","Facing the Giants","First Blood","Frankenstein","Free Guy","Furiosa","Gaslight","Gilda","Glory","Hannah and Her Sisters","Happiness","Home Alone","Home Alone 2","Hercules","How to Steal a Million","I Tonya","In Bruges","In Cold Blood","Incredibles 2","Invasion of the Body Snatchers","Jason Bourne","Johnny Got His Gun","Key Largo","Killers of the Flower Moon","Leo","Letters from Iwo Jima","Lilo and Stitch","Little Big Man","Lone Survivor","Love and Death","Lucky Number Slevin","Man on Fire","Marty","Mcfarland Usa","Men of Honor","Menace II Society","Midnight Cowboy","Midnight Express","Midnight in Paris","Migration","Millers Crossing","Miss Sloane","Mr Deeds Goes to Town","My Cousin Vinny","My Darling Clementine","My Dinner with Andre","My Fair Lady","My Left Foot","Nebraska","Night on Earth","Oceans Eleven","Once Upon a Time in Hollywood","One Two Three","Ordinary People","Paddington","Paddington 2","Patton","Phantom of the Paradise","Play It Again Sam","Predestination","Pretty Woman","Promising Young Woman","Ray","Rebel Without a Cause","Rogue One","Running on Empty","Sabrina","Scott Pilgrim vs the World","Serpico","Shadow of a Doubt","Sin City","Sling Blade","Somewhere in Time","Sonic the Hedgehog","Sonic the Hedgehog 2","Sorcerer","Star Trek II the Wrath of Khan","Star Trek","Star Trek Into Darkness","Star Trek Beyond","Star Wars Episode I — the Phantom Menace","Star Wars Episode II — Attack of the Clones","Star Wars Episode III — Revenge of the Sith","Star Wars the Force Awakens","Star Wars the Last Jedi","Star Wars the Rise of Skywalker","Still Alice","The Adventures of Robin Hood","The Age of Adaline","The Asphalt Jungle","The Banshees of Inisherin","The Best of Me","The Birds","The Book of Henry","The Book Thief","The Bourne Identity","The Bourne Ultimatum","The Bourne Supremacy","The Bourne Legacy","The Conversation","The Croods","The Croods a New Age","The Day of the Jackal","The Day the Earth Stood Still","The Devils Advocate","The Devils","The Favourite","The French Connection","The Fugitive","The Goonies","The Incredible Shrinking Man","The Innocents","The Insider","The Invisible Man","The Iron Claw","The Killing Fields","The Lady Vanishes","The Last Duel","The Lighthouse","The Machinist","The Magdalene Sisters","The Magnificent Seven","The Man Who Knew Too Much","The Man Who Wasnt There","The Man Who Would Be King","The Name of the Rose","The Odd Couple","The Passion of the Christ","The Reader","The Revenant","The Right Stuff","The Rocky Horror Picture Show","The Royal Tenenbaums","The Sandlot","The Secret Life of Bees","The Spongebob Movie Sponge on the Run","The Spongebob Squarepants Movie","The Suicide Squad","The Taking of Pelham One Two Three","The Thin Red Line","The Tomorrow War","The Train","The Two Popes","The Unforgivable","The Verdict","The Wolverine","The Wrestler","This Is England","To Kill a Mockingbird","To Sir with Love","Tokyo Godfathers","Tombstone","Touch of Evil","Toy Story","Toy Story 2","Toy Story 3","Toy Story 4","Training Day","Trainspotting","Treasure Planet","True Romance","Twelve Monkeys","Ugetsu","Unbroken","Unforgiven","Up","A Hard Days Night","A Nightmare on Elm Street","A Time to Kill","A View to a Kill","Adaptation","Air","American Me","American Psycho","American Sniper","An Affair to Remember","An American Werewolf in London","As Good as It Gets","August Rush","Babylon","Beetlejuice","Beetlejuice Beetlejuice","Being John Malkovich","Black Hawk Down","Black Panther","Black Panther 2","Blow Out","Blow","Boy","Boys Dont Cry","Braindead","Cabaret","Cherry","Clerks","Clerks II","Clerks III","Close Encounters of the Third Kind","Contact","Creed","Creed II","Creed III","Darkest Hour","Diamonds Are Forever","Die Another Day","Doctor Strange","Doctor Strange in the Multiverse of Madness","Down by Law","Dr No","Dungeons and Dragons Honor Among Thieves","Eastern Promises","El Dorado","End of Watch","Enemy at the Gates","Enola Holmes","Enola Holmes 2","Enter the Dragon","Everafter","Falling Down","Fantasia","First They Killed My Father","For Your Eyes Only","Frida","From Russia with Love","Fruitvale Station","Ghostbusters Afterlife","Glengarry Glen Ross","Glory Road","Goldeneye","Goldfinger","Grease","High Plains Drifter","Ice Age","Ice Age the Meltdown","Ice Age Dawn of the Dinosaurs","Ice Age Continental Drift","Ice Age Collision Course","If I Stay","Inside Man","Interview with the Vampire","Jackie Brown","Jacobs Ladder","Jigsaw","Jungle Cruise","Kellys Heroes","Law Abiding Citizen","Legends of the Fall","Licence to Kill","Life of Pi","Live and Let Die","Lost in Translation","Love and Basketball","Love Dont Cot a Thing","Mad Max","Mad Max 2","Mad Max Beyond Thunderdome","Match Point","Meet Joe Black","Minority Report","Moonlight","Moonraker","My Girl","My Sisters Keeper","No Time to Die","Nocturnal Animals","Octopussy","Office Space","Okja","On Her Majestys Secret Service","Once Were Warriors","Once","One Day","Paw Patrol","Perfume","Philomena","Pirates of the Caribbean Dead Mans Chest","Pirates of the Caribbean at Worlds End","Pirates of the Caribbean on Stranger Tides","Pirates of the Caribbean Dead Men Tell No Tales","Quantum of Solace","Repulsion","Rise of the Guardians","Road to Perdition","Romeo and Juliet","Rudy","Saving Mr Banks","Selma","Saw","Saw II","Saw III","Saw IV","Saw V","Saw VI","Saw 3d","Saw X","Scream","Scream 2","Scream 3","Scream 4","Scream 2022","Scream VI","Sense and Sensibility","Serenity","Shine","Sicario","Sicario Day of the Soldado","Sicko","Skyfall","Southpaw","Spectre","Spiral from the Book of Saw","Split","Taken","Taken 2","Taken 3","Tarzan","The Abyss","The Basketball Diaries","The Beekeeper","The Big Short","The Big Sick","The Devil Wears Prada","The Farewell","The Fighter","The Florida Project","The Fly","The Girl with the Dragon Tattoo","The Godfather Part III","The Great Gatsby","The Hunger Games","The Hunger Games Catching Fire","The Hunger Games Mockingjay — Part 1","The Hunger Games Mockingjay — Part 2","The Hunt for Red October","The Hurricane","The Idea of You","The Impossible","The Lady from Shanghai","The Last King of Scotland","The Last of the Mohicans","The Lego Movie","The Lego Movie 2","The Life of David Gale","The Lion in Winter","The Little Mermaid","The Living Daylights","The Long Goodbye","The Man in the Moon","The Man with the Golden Gun","The Mission","The Omen","The Outlaw Josey Wales","The Peanut Butter Falcon","The Piano","The Purple Rose of Cairo","The Remains of The","The Secret Garden","The Social Network","The Spy Who Loved Me","The Station Agent","The Terminal","The Wicker Man","The Wind That Shakes the Barley","The World Is Not Enough","The Zookeepers Wife","Then Came You","This Is Spinal Tap","Thunderball","Tomorrow Never Dies","True Grit","Tucker and Dale vs Evil","Turning Red","Twin Peaks","Upgrade","V for Vendetta","Waking Life","Walk the Line","Gladiator II","Warrior","We Need to Talk About Kevin","Weathering with You","What We Do in the Shadows","Whats Eating Gilbert Grape","When Harry Met Sally","When Marnie Was There","Where Eagles Dare","Where the Crawdads Sing","Whisper of the Heart","White Heat","Who Framed Roger Rabbit","Whos Afraid of Virginia Woolf","Willy Wonka and the Chocolate Factory","Wind River","Wrath of Man","X Men","x2","X Men the Last Stand","X Men Origins Wolverine","X Men First Class","X Men Days of Future Past","X Men Apocalypse","You Cant Take It with You","You Only Live Twice","Young Frankenstein","Zodiac","Zootopia","Zulu","Hours","Fast 2 Furious","Grams","Days of Summer","Th Hour","A Christmas Story","A Dogs Life","A Good Day to Die Hard","A Monster Calls","A Single Man","A Walk in the Clouds","Airplane","Alita","American Fiction","Angelas Ashes","Argo","Assault on Precinct 13","Avengers Age of Ultron","Balto","Beautiful Thing","Becoming Jane","Begin Again","Bicentennial Man","Blazing Saddles","Blood Simple","Bloody Sunday","Bridge to Terabithia","Brooklyn","Brother Bear","Brothers","Cape Fear","Carrie","Christopher Robin","Clueless","Colonia","Conspiracy","Crazy Stupid Love","Crossroads","Dark City","Dawn of the Planet of the Apes","Dazed and Confused","Dead Man Walking","Dead Man","Deconstructing Harry","Deliverance","Despicable Me","Despicable Me 2","Despicable Me 3","Detroit","Die Hard 2","Die Hard with a Vengeance","Dirty Dancing","Dog","Dolores Claiborne","Dracula","Enter the Void","Everything Is Illuminated","Fantastic Beasts and Where to Find Them","Fantastic Beasts the Crimes of Grindelwald","Fantastic Beasts the Secrets of Dumbledore","Fast and Furious","Fast Five","Fast and Furious 6","Furious 7","f9","Fast and Furious Presents Hobbs and Shaw","Finding Neverland","Forbidden Planet","Fracture","Frequency","Frost Nixon","Frozen","Frozen II","Gangs of New York","Ghost Dog","Gone Baby Gone","Good Morning Vietnam","Green Street Hooligans","Hamlet","Harriet","Heathers","Hell or High Water","Hereditary","Hud","Hunger","It","It Chapter Two","It Ends with Us","Jeremiah Johnson","Judas and the Black Messiah","Jumanji","Kingdom of the Planet of the Apes","Kung Fu Panda","Kung Fu Panda 2","Kung Fu Panda 3","Kung Fu Panda 4","Labyrinth","Lady Bird","Last Night in Soho","Lean on Me","Leaving Las Vegas","Les Misrables","Lethal Weapon 2","Lethal Weapon","Lethal Weapon 3","Lethal Weapon 4","Little Women","Live Free or Die Hard","Lolita","Lord of War","Maleficent","Maleficent Mistress of Evil","Man on the Moon","Manhattan Murder Mystery","Minari","Minions the Rise of Gru","Moneyball","Monty Pythons the Meaning of Life","Mystery Train","Naked Gun 33","Notting Hill","Now You See Me","Now You See Me 2","O Brother Where Art Thou","Of Mice and Men","Palm Springs","Patch Adams","Pay It Forward","Pearl","Phantom Thread","Pitch Perfect","Pitch Perfect 2","Pitch Perfect 3","Planes Trains and Automobiles","Pleasantville","Precious","Quiz Show","Radio","Ralph Breaks the Internet","Rise of the Planet of the Apes","Robin Hood","Robocop","Robocop 2","Robocop 3","Rocketman","Rocky II","Rocky III","Rocky IV","Rocky V","Rocky Balboa","Ruby Gillman Teenage Kraken","Run","Safe Haven","Seconds","Shrek 2","Shrek the Third","Shrek Forever After","Sophies Choice","Source Code","South Park Bigger Longer and Uncut","Speak No Evil","Spider Man","Spider Man 2","Spider Man 3","Star Trek First Contact","Stardust","Stranger Than Fiction","Strays","Suffragette","Superbad","The Adventures of Priscilla Queen of the Desert","The Amazing Spider Man","The Amazing Spider Man 2","The Aristocats","The Boat That Rocked","The Boondock Saints","The Butler","The Commitments","The Cook the Thief His Wife and Her Lover","The Duellists","The Equalizer","The Equalizer 2","The Equalizer 3","The Fast and the Furious","The Fast and the Furious Tokyo Drift","The Fate of the Furious","The Fisher King","The Front Page","The Gods Must Be Crazy","The Great Debaters","The Greatest Game Ever Played","The Hangover","The Hangover Part II","The Hangover Part III","The Hours","The Hundred Foot Journey","The Hurt Locker","The Illusionist","The Judge","The Jungle Book","The Kite Runner","The Last Song","The Ladykillers","The Last Temptation of Christ","The Message","The Naked Gun","The Naked Gun 2","The Painted Veil","The Party","The Phantom of the Opera","The Prince of Egypt","The Quiet Man","The Road to El Dorado","The Shape of Water","The Sword in the Stone","The Texas Chain Saw Massacre","The Vow","The Wonderful Story of Henry Sugar","They Live","Three Days of the Condor","To Catch a Thief","Total Recall","Transformers Rise of the Beasts","Trolls","Trolls Band Together","Trolls World Tour","True Grit","Victor Victoria","Videodrome","Violent Night","War for the Planet of the Apes","War Horse","Watchmen","West Side Story","Whats Up Doc","Withnail and I","Woman in Gold","Wreck It Ralph","Zombieland","Zombieland Double Tap","Alive","Assassins","zzzzz-17579421552046.png","Days Later","Iron","To Yuma","Centimeters Per Second","A Better Tomorrow","A Bittersweet Life","A Fistful of Dollars","A League of Their Own","A Separation","A Street Cat Named Bob","Rec","All Quiet on the Western Front 2022","All Quiet on the Western Front","Amour","Angels Egg","Apostle","Bad Genius","Ballerina","Batman","Batman Returns","Batman Forever","Batman and Robin","Battle Royale","Belladonna of Sadness","Belle","Better Days","Better Man","Biutiful","Bridge of Spies","Bring Her Back","Bubble","Burning","cj7","Clue","Collateral Beauty","Collateral","Crouching Tiger Hidden Dragon","Cure","Das Boot","Decision to Leave","Dolls","Downfall","Drive My Car","Driving Miss Daisy","Drunken Master","Elite Squad","Elite Squad the Enemy Within","Evangelion 10","Evangelion 20","Evangelion 30","Exhuma","f1","Fallen Angels","Fearless","Ferdinand","Fist of Legend","Funny Games","Ghost","Godzilla Minus One","Gonjiam","Good Time","Hard Boiled","Havoc","Hello World","Hero","House of Flying Daggers","House","How to Train Your Dragon","Hunger","I Am a Hero","I Saw the Devil","Ida","Im Still Here","Infernal Affairs II","Infernal Affairs","Interstella 5555","Ip Man","Ip Man 2","Ip Man 3","Ip Man 4","Jiro Dreams of Sushi","Joint Security Area","Kagemusha","Kpop Demon Hunters","Kung Fu Hustle","Kwaidan","La Haine","La Vie En Rose","Lady Snowblood","Lady Vengeance","Last Christmas","Let the Right One In","Like Father Like Son","Lilo and Stitch","Little Manhattan","Lust Caution","m3gan 20","Martyrs","Mean Girls","Memoir of a Murderer","Merry Christmas Mr Lawrence","Milk","Millennium Actress","Mission Impossible — the Final Reckoning","Mother","Mr Nobody","Mufasa","National Lampoons Christmas Vacation","Ne Zha","Ne Zha 2","New World","Ninja Scroll","Nobody 2","One Cut of the Dead","Onibaba","Only Lovers Left Alive","Open Range","Pans Labyrinth","Paprika","Perfect Days","Picnic at Hanging Rock","Police Story","Ponyo","Porco Rosso","Predator Killer of Killers","Queen of Katwe","Redline","Reign Over Me","Roma","Rrr","Rurouni Kenshin the Final","Rurouni Kenshin Part I","Rurouni Kenshin Part II","Rurouni Kenshin Part III","Rurouni Kenshin the Beginning","Rushmore","Sherlock Holmes","Sherlock Holmes a Game of Shadows","Shin Godzilla","Shoplifters","Shutter","Sinners","Sisu","Sonic the Hedgehog 3","Sound of Metal","Spring Summer Fall Winter and Spring","Still Life","zzzzz-1758373376300.png","Rise of an Empire","zzzzz-175837337642.png","A Fish Called Wanda","A Simple Plan","After the Storm","American Splendor","Another Round","Are You There God Its Me Margaret","Beverly Hills Cop","Beverly Hills Cop II","Beverly Hills Cop III","Big Trouble in Little China","Black Widow","Bound","Breakfast on Pluto","Broker","Burlesque","Citizen X","Cmon Cmon","Conclave","Crash","Dangerous Liaisons","Dc League of Super Pets","Doubt","Fear and Loathing in Las Vegas","Freeheld","Funny Girl","I Am Legend","In the Mouth of Madness","Inside Llewyn Davis","Irreversible","Jane Eyre","Juice","K Pax","Lars and the Real Girl","Life Itself","Limitless","Love at First Sight","Maria Full of Grace","Marley and Me","The Maze Runner","Maze Runner the Scorch Trials","Maze Runner the Death Cure","Men in Black","Men in Black II","Men in Black 3","Midnight Run","Monster Usa","Mrs Doubtfire","Official Secrets","Operation Condor","Operation Petticoat","Paddington in Peru","Peter Pan","Possession","Project A","Secondhand Lions","Smoke","Steel Magnolias","Still Walking","Star Trek the Motion Picture","Star Trek III","Star Trek IV","Star Trek V","Star Trek VI","Sully","Summer Wars","Superman","Sword of the Stranger","Sympathy for Mr Vengeance","Tampopo","Teenage Mutant Ninja Turtles Mutant Mayhem","The Age of Shadows","The Animatrix","The Artist","The Aviator","The Awful Truth","The Bad Guys 2","The Boy and the Heron","The Bucket List","The Chaser","The Choice","The Devil All the Time","The Devils Backbone","The Diary of Anne Frank","The First Slam Dunk","The Flowers of War","The Gangster the Cop the Devil","The Gorge","The Intern","The Karate Kid","The Karate Kid Part II","The Karate Kid Part III","The Next Karate Kid","The Karate Kid New","The Lady Eve","The Last Unicorn","The Legend of Drunken Master","The Lego Batman Movie","The Life of Chuck","The Lincoln Lawyer","The Man from Nowhere","The Neverending Story","The Orphanage","The Outlaws","The Roundup","The Outsiders","The Parent Trap","The Player","The Princess and the Frog","The Raid","The Raid 2","The Salesman","The Sea Inside","The Secret Life of Walter Mitty","The Sunset Limited","The Talented Mr Ripley","The Town","The Twilight Samurai","50","Mile","A Coffee in Berlin","A Hidden Life","A History of Violence","A Shot in the Dark","A Star Is Born Old","Across the Universe","After We Collided","Alien Romulus","Alice in Wonderland Animation","American Factory","Angel Heart","Another Cinderella Story","Anthropoid","Arizona Dream","As the Gods Will","Babel","Baby Boy","Ballerina Animation","Bedevilled","Big Time Adolescence","Big","Birdy","Black Sabbath","Blackberry","Brigsby Bear","Brimstone","Broadway Danny Rose","Broken Embraces","Bullitt","Bye Bye Morons","Caddo Lake","Candy","Capturing the Friedmans","Carnage","Casualties of War","Clifford the Big Red Dog","Confession of Murder","Crimson Tide","Death on the Nile Old","Doctor Sleep","Descendants","Downton Abbey","Dracula","Eddie the Eagle","Eighth Grade","Elizabeth","Elizabeth the Golden Age","Escape from Pretoria","Extreme Job","Fallen Leaves","Father Stu","Fathers and Daughters","Fear Street 1666","Fear Street 1994","Fear Street 1978","Felon","Final Fantasy VII","Following","Gravity","Gremlins","Happiest Season","Henry V","Hocus Pocus 2","House of Sand and Fog","Hugo","Hustle and Flow","Identity","In America","In Your Eyes","Invictus","Jason and the Argonauts","John Q","Kiss Kiss Bang Bang","Lady and the Tramp","Law of Desire","Living in Oblivion","Marathon Man","Master and Commander","Matilda","Max","Mccabe and Mrs Miller","Melancholia","Midsommar","Mirai","Mollys Game","Munich","Murder by Death","Murder in the First","Murder on the Orient Express","Nappily Ever After","Never Rarely Sometimes Always","New Police Story","Nomadland","Nowhere Boy","Once Upon a Time in China","One Hundred and One Dalmatians","Ong Bak","Our Friend","Out of Africa","Pale Rider","Peter Pan La","Pillow Talk","Point Break","Poltergeist","Polytechnique","Pom Poko","Professor Marston and the Wonder Women","Ps I Love You","Queen and Slim","Quills","Rosetta","Rudderless","Rust and Bone","Santa Sangre","Seven Brides for Seven Brothers","Seven Years in Tibet","Shaolin Soccer","Shiva Baby","Sick of Myself","Silver Linings Playbook","Sissi","Sleepy Hollow","Speed","Stepmom","Strange Magic","Stranger Than Paradise","Straw Dogs","Superman","Superman II","Superman III","Superman IV","Swan Song","Sweeney Todd","T 34","Talk to Me","Teen Titans Go to the Movies","Tenet","Thank You for Smoking","That Christmas","The 12th Man","The Accountant","The Ballad of Buster Scruggs","The Broken Hearts Gallery","The Caine Mutiny","The China Syndrome","The Christmas Chronicles","The Cutting Edge","The Darjeeling Limited","The Chronicles of Narnia the Lion the Witch and the Wardrobe","The Chronicles of Narnia Prince Caspian","The Chronicles of Narnia the Voyage of the Dawn Treader","The Dreamers","The Driver","The Edge of Seventeen","The English Patient","The Flight of the Phoenix","The Fortune Cookie","The Founder","The Fox and the Hound","The Glass Castle","The Goldfinch","The Good the Bad the Weird","The Guardian","The Healer","The King","The Land Before Time","The Last Castle","The Lodger","The Long Good Friday","The Lucky One","The Man Who Knew Infinity","The Menu","The Passion of Joan of Arc","The Patriot","The Professor and the Madman","The Proposal","The Protector","The Return of Godzilla","The Return of the Living Dead","The Rock","The Substance","The Transformers the Movie","The Ugly Stepsister","The Upside","The Visitor","The Wailing","The Way Way Back","The Wind Rises","The Worst Person in the World","The Wrong Man","The Yellow Sea","The Young Victoria","This Is It","Thunderbolts","To the Bone","Together","Tootsie","Tora Tora Tora","Trading Places","Train to Busan","Transformers","Transformers Revenge of the Fallen","Transformers Dark of the Moon","Transformers the Last Knight","Transformers Age of Extinction","Troy","Trumbo","Tyrannosaur","Hours","Women","To 7","A Complete Unknown","A Ghost Story","A Hard Day","A Tale of Two Sisters","Adams Rib","After","Akeelah and the Bee","And Justice for All","Aladdin La","An Officer and a Spy","And Then There Were None","Angst","Anomalisa","Anora","Ant Man","Ant Man and the Wasp","Audition","Barefoot in the Park","Beau Travail","Before the Devil Knows Youre Dead","Belfast","Belle","Bitter Moon","Blue Is the Warmest Color","Boy A","Bring Me the Head of Alfredo Garcia","Brother","Brubaker","Bud Abbott and Lou Costello Meet Frankenstein","Buffalo 66","Bullets Over Broadway","Cach","But Im a Cheerleader","Cadillac Records","Calvary","Cave of Forgotten Dreams","Cha Cha Real Smooth","Chicago","Chef","Children of the Sea","Columbus","Companion","Concussion","Constantine","Contempt","Conviction","Crazy Rich Asians","Cross of Iron","Crows Zero","Dawn of the Dead","Dead Mans Shoes","Dead Ringers","Death and the Maiden","Death Note","Devotion","Dirty Rotten Scoundrels","Disconnect","Dont Look Up","Dope","Drugstore Cowboy","Easy Rider","El Topo","Enemy of the State","Escape from New York","Fahrenheit 451","Fahrenheit 911","Fall","Far from Heaven","Field of Dreams","Final Destination","Final Destination 2","Final Destination 3","The Final Destination","Final Destination 5","Final Destination Bloodlines","Finding Forrester","Five Easy Pieces","Frenzy","Friday","Galaxy Quest","Gallipoli","Garden State","Ghost World","Gia","Godzilla Final Wars","Godzilla X Kong the New Empire","Good Night and Good Luck","Greenland","High Fidelity","High Heels","Honey Boy","I Confess","If","Immortal Beloved","In the Heights","Jesus Christ Superstar","Juno","Karate Kid Legends","Keith","Kick Ass","Kick Ass 2","Kiss of the Spider Woman","Lady and the Tramp Og","Late Night with the Devil","Lawless","Lee","Legend","Life as a House","Little Children","Little White Lies","Live Flesh","Lords of Dogtown","Lorenzos Oil","Love Actually","Love and Mercy","m3gan","Magnum Force","Mamma Mia Here We Go Again","March of the Penguins","Marnie","Mary and the Witchs Flower","Mean Streets","Metropolis","Midway","Miracle","Mud","My Own Private Idaho","Natural Born Killers","National Lampoons Vacation","Nikita","Notes on a Scandal","Nyad","Ophelia","Paterson","Patriots Day","Peter Rabbit 2","Pi","Pieta","Pinocchio","Police Story 2","Pump Up the Volume","Pumping Iron","Punch Drunk Love","Quo Vadis","Raising Arizona","Real Steel","Red Cliff","Remember Me","Remember Sunday","Ring","Roger and Me","Rosaline","Ruby Sparks","Rush Hour","Rush Hour 2","Rush Hour 3","Salvador","Scarecrow","School of Rock","Seabiscuit","Searching for Bobby Fischer","Shooter","Sideways","Silence","Sissi","Slc Punk","Snowden","St Vincent","Starred Up","Starship Troopers","Stomp the Yard","Suspicion","Take the Money and Run","Terms of Endearment","Tess","The Accountant","The Accused","Tr","The Addams Family","The Alamo","The American Friend","The Andromeda Strain","The Angry Birds Movie 2","The Barbarian Invasions","The Bear","The Big Boss","The Burial","The Chase","The Cider House Rules","The Dark Crystal","The Defiant Ones","The Disaster Artist","The Doors","The Emperors Club","The Enforcer","The Getaway","The Girl Who Kicked the Hornets Nest","The Gods Must Be Crazy II","The Great Race","The Half of It","The Haunting","The Holiday","The House That Jack Built","The Hudsucker Proxy","The Hunchback of Notre Dame","The Invisible Man","The Keeper of Lost Causes","The King and I","The Kings Daughter","The Leisure Seeker","The Life Aquatic with Steve Zissou","The Light Between Oceans","The Lion King La","The Lost Boys","The Lovely Bones","The Man from Uncle","The Map of Tiny Perfect Things","The Master","The Matrix Revolutions","The Matrix Reloaded","The Matrix Resurrections","The Ministry of Ungentlemanly Warfare","The Negotiator","The Next Three Days","The Nice Guys","The Old Guard","The Outfit","The Phantom of the Opera","The Poseidon Adventure","The Postman Always Rings Twice","The Producers","The Professionals","The Report","The Seven Year Itch","The Siege of Jadotville","The Space Between Us","The Spy Who Came in from the Cold","The Tale","The Taste of Things","The Thirteenth Floor","The Vikings","The Virgin Suicides","The Way","The Wife","The Woman Next Door","Thirst","This Beautiful Fantastic","This Boys Life","Tokyo Ghoul","Top Gun","Top Secret","Traffic","True Lies","Two Brothers","Unbreakable","Uncut Gems","United 93","Upgraded","Vanishing Point","Vera Drake","Village of the Damned","Violent Cop","Volver","Wall Street","Wallace and Gromit the Curse of the Were Rabbit","Wallace and Gromit Vengeance Most Fowl","Warfare","Dolemite Is My Name","Frankenweenie","Kingdom of Heaven","Letters to Juliet","Shallow Grave","The Hunger Games the Ballad of Songbirds and Snakes","The Last Black Man in San Francisco","Wargames","Watership Down","We Live in Time","We Were Soldiers","Weapons","Welcome to the Dollhouse","Whale Rider","What Dreams May Come","What Happened to Monday","What Maisie Knew","Whatever Works","Whats Love Got to Do with It","Wheel of Fortune and Fantasy","Where the Heart Is","White Christmas","White Oleander","Who Am I","Witness","Wonder Woman","Wonka","Y Tu Mam Tambin","Yellow Submarine","Yi Yi"];
+</script>
+<script src="covers-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'multitool-movies-tierlist-7x2060-v1';
+  var POOL = '__pool__';
+  var POOL_CHUNK = 120;
+  var MAX_HISTORY = 50;
+
+  var DEFAULT_TIERS = [
+    { id: 't-s', key: 'S', label: 'Шедевр', color: '#e2574c', ink: '#1b0f0d' },
+    { id: 't-a', key: 'A', label: 'Отлично', color: '#e8863a', ink: '#1d1206' },
+    { id: 't-b', key: 'B', label: 'Хорошо', color: '#e3b341', ink: '#1e1706' },
+    { id: 't-c', key: 'C', label: 'Средне', color: '#5aa469', ink: '#0c1a10' },
+    { id: 't-d', key: 'D', label: 'Посредственно', color: '#5b8fc7', ink: '#0b1520' },
+    { id: 't-e', key: 'E', label: 'Плохо', color: '#8b6fc7', ink: '#120c20' },
+    { id: 't-f', key: 'F', label: 'Абсолютный мусор', color: '#c75f9a', ink: '#210b17' }
+  ];
+
+  var CYRILLIC_TO_LATIN = { 'ы': 's', 'ф': 'a', 'и': 'b', 'с': 'c', 'в': 'd', 'у': 'e', 'а': 'f' };
+  var LETTER_TO_INDEX = { s: 0, a: 1, b: 2, c: 3, d: 4, e: 5, f: 6 };
+
+  var SPRITE_COLS = 50;
+  var SPRITE_ROWS = 42;
+  var RAW = Array.isArray(window.TIER_MOVIE_DATA) ? window.TIER_MOVIE_DATA : [];
+  var MOVIES = RAW.map(function (m, i) {
+    var title = typeof m === 'string' ? m : String((m && m.title) || 'Без названия');
+    return {
+      id: i,
+      title: title,
+      col: i % SPRITE_COLS,
+      row: Math.floor(i / SPRITE_COLS),
+      search: title.toLowerCase()
+    };
+  });
+
+  var state = null;
+  var selected = new Set();
+  var history = [];
+  var query = '';
+  var filteredPool = [];
+  var poolPage = 1;
+  var dragIds = [];
+  var toastTimer = null;
+  var labelBeforeEdit = null;
+  var loadObserver = null;
+  var autoLoadTimer = null;
+  var spriteCanvas = null;
+  var spriteReady = false;
+  var pendingCovers = [];
+  var coverCache = [];
+  var scratchCanvas = null;
+  var scratchCtx = null;
+
+  var boardEl = document.getElementById('board');
+  var poolEl = document.getElementById('pool');
+  var poolZoneEl = document.getElementById('pool-zone');
+  var poolEmptyEl = document.getElementById('pool-empty');
+  var paginationEl = document.getElementById('pagination');
+  var pageNumbersEl = document.getElementById('page-numbers');
+  var pagePrevBtn = document.getElementById('page-prev');
+  var pageNextBtn = document.getElementById('page-next');
+  var pageInfoEl = document.getElementById('page-info');
+  var searchEl = document.getElementById('search');
+  var searchClearEl = document.getElementById('search-clear');
+  var selectionBarEl = document.getElementById('selection-bar');
+  var selectionCountEl = document.getElementById('selection-count');
+  var toastEl = document.getElementById('toast');
+  var pngBtn = document.getElementById('png-btn');
+
+  function createDefaultState() {
+    var lists = {};
+    lists[POOL] = MOVIES.map(function (m) { return m.id; });
+    var tiers = DEFAULT_TIERS.map(function (t) {
+      lists[t.id] = [];
+      return { id: t.id, key: t.key, label: t.label, color: t.color, ink: t.ink };
+    });
+    return { tiers: tiers, lists: lists };
+  }
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function snapshotState() { return { tiers: clone(state.tiers), lists: clone(state.lists) }; }
+
+  function trimHistory() { while (history.length > MAX_HISTORY) history.shift(); }
+
+  function normalizeState(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var base = createDefaultState();
+    if (Array.isArray(raw.tiers)) {
+      raw.tiers.forEach(function (rt) {
+        if (!rt || typeof rt !== 'object') return;
+        for (var i = 0; i < base.tiers.length; i++) {
+          if (base.tiers[i].key === String(rt.key || '').toUpperCase()) {
+            if (typeof rt.label === 'string' && rt.label.trim()) {
+              base.tiers[i].label = rt.label.trim().slice(0, 28);
+            }
+            break;
+          }
+        }
+      });
+    }
+    for (var fi = 0; fi < base.tiers.length; fi++) {
+      if (base.tiers[fi].key === 'F' && base.tiers[fi].label === 'Кошмар') {
+        base.tiers[fi].label = 'Абсолютный мусор';
+      }
+    }
+    if (!raw.lists || typeof raw.lists !== 'object') return null;
+
+    var validIds = new Set(MOVIES.map(function (m) { return m.id; }));
+    var seen = new Set();
+    var out = {};
+    out[POOL] = [];
+    base.tiers.forEach(function (t) { out[t.id] = []; });
+
+    var ids = [POOL].concat(base.tiers.map(function (t) { return t.id; }));
+    var foundAny = false;
+    ids.forEach(function (listId) {
+      var arr = Array.isArray(raw.lists[listId]) ? raw.lists[listId] : [];
+      arr.forEach(function (rawId) {
+        var id = Number(rawId);
+        if (!Number.isInteger(id) || !validIds.has(id) || seen.has(id)) return;
+        seen.add(id);
+        out[listId].push(id);
+        if (listId !== POOL) foundAny = true;
+      });
+    });
+    if (!foundAny && raw.lists[POOL] && Array.isArray(raw.lists[POOL])) {
+      // даже пустой сохранённый тирлист валиден, если в пуле есть фильмы
+    }
+    MOVIES.forEach(function (m) {
+      if (!seen.has(m.id)) out[POOL].push(m.id);
+    });
+    return { tiers: base.tiers, lists: out };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, tiers: state.tiers, lists: state.lists }));
+    } catch (err) { /* localStorage may be unavailable in sandbox */ }
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return normalizeState(JSON.parse(raw));
+    } catch (err) { return null; }
+  }
+
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+      toastTimer = null;
+    }, 2400);
+  }
+
+  function tierById(id) {
+    for (var i = 0; i < state.tiers.length; i++) if (state.tiers[i].id === id) return state.tiers[i];
+    return null;
+  }
+
+  function movieById(id) { return MOVIES[id] || null; }
+
+  function matchesQuery(movie) {
+    var q = query.trim().toLowerCase();
+    if (!q) return true;
+    if (movie.search.indexOf(q) !== -1) return true;
+    var words = q.split(/\s+/).filter(Boolean);
+    for (var i = 0; i < words.length; i++) {
+      if (movie.search.indexOf(words[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  function ensureSpriteStyle() {
+    if (document.getElementById('sprite-style') || !window.TIER_SPRITE_DATA) return;
+    var st = document.createElement('style');
+    st.id = 'sprite-style';
+    st.textContent = '.poster.sprite-fallback{background-image:url("' + window.TIER_SPRITE_DATA + '");background-size:5000% 4200%;background-repeat:no-repeat;background-color:#2a3042;}';
+    document.head.appendChild(st);
+  }
+
+  function monogram(title) {
+    var clean = String(title || '').replace(/^[«"'\s(]+/, '').trim();
+    return (clean.charAt(0) || '?').toUpperCase();
+  }
+
+  function createCard(movie) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = String(movie.id);
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('draggable', 'true');
+    card.setAttribute('aria-pressed', 'false');
+    card.setAttribute('aria-label', movie.title + '. Выбрать');
+    card.title = movie.title;
+
+    var poster = document.createElement('div');
+    poster.className = 'poster';
+    poster.setAttribute('aria-hidden', 'true');
+    var img = document.createElement('img');
+    img.alt = '';
+    img.draggable = false;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    poster.appendChild(img);
+    img.onerror = function () {
+      img.onerror = null;
+      img.style.display = 'none';
+      var fb = document.createElement('span');
+      fb.className = 'poster-mono';
+      fb.textContent = monogram(movie.title);
+      poster.appendChild(fb);
+    };
+    img.src = (window.TIER_COVERS && window.TIER_COVERS[movie.id]) ? window.TIER_COVERS[movie.id] : ('covers/' + String(movie.id + 1).padStart(4, '0') + '.webp');
+
+    var title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = movie.title;
+
+    card.appendChild(poster);
+    card.appendChild(title);
+
+    card.addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleSelect(movie.id, e.ctrlKey || e.metaKey || e.shiftKey);
+    });
+
+    card.addEventListener('dblclick', function (e) {
+      e.stopPropagation();
+      if (isPlaced(movie.id)) {
+        clearSelection();
+        moveToTier([movie.id], POOL);
+      }
+    });
+
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSelect(movie.id, e.ctrlKey || e.metaKey || e.shiftKey);
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (selected.size) {
+          var ids = selected.has(movie.id) ? Array.from(selected) : [movie.id];
+          clearSelection();
+          moveToTier(ids, POOL);
+        } else if (isPlaced(movie.id)) {
+          moveToTier([movie.id], POOL);
+        }
+      }
+    });
+
+    card.addEventListener('dragstart', function (e) {
+      if (!selected.has(movie.id)) {
+        selected.clear();
+        selected.add(movie.id);
+        updateSelectionUI();
+      }
+      dragIds = Array.from(selected);
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', dragIds.join(','));
+      } catch (err) {}
+      var dragging = document.querySelectorAll('.card.is-selected');
+      for (var i = 0; i < dragging.length; i++) dragging[i].classList.add('dragging');
+    });
+
+    card.addEventListener('dragend', function () {
+      dragIds = [];
+      clearDragHighlights();
+      var dragging = document.querySelectorAll('.card.dragging');
+      for (var i = 0; i < dragging.length; i++) dragging[i].classList.remove('dragging');
+    });
+
+    return card;
+  }
+
+  function isPlaced(id) {
+    for (var i = 0; i < state.tiers.length; i++) {
+      if (state.lists[state.tiers[i].id].indexOf(id) !== -1) return true;
+    }
+    return false;
+  }
+
+  function renderBoard() {
+    boardEl.textContent = '';
+    state.tiers.forEach(function (tier) {
+      var placed = state.lists[tier.id] || [];
+      var visible = query.trim() ? placed.filter(function (id) { return matchesQuery(MOVIES[id]); }) : placed;
+
+      var row = document.createElement('div');
+      row.className = 'tier-row';
+      row.dataset.tier = tier.id;
+      row.style.setProperty('--tier', tier.color);
+      row.style.setProperty('--tier-ink', tier.ink);
+
+      var labelWrap = document.createElement('div');
+      labelWrap.className = 'tier-label';
+
+      var keyRow = document.createElement('div');
+      keyRow.className = 'tier-key-row';
+      var key = document.createElement('span');
+      key.className = 'tier-key';
+      key.textContent = tier.key;
+      var count = document.createElement('span');
+      count.className = 'tier-count';
+      count.textContent = String(placed.length);
+      keyRow.appendChild(key);
+      keyRow.appendChild(count);
+
+      var input = document.createElement('input');
+      input.className = 'tier-label-input';
+      input.type = 'text';
+      input.value = tier.label;
+      input.maxLength = 28;
+      input.setAttribute('aria-label', 'Название уровня ' + tier.key);
+      input.title = 'Нажмите, чтобы изменить название уровня';
+      input.addEventListener('focus', function () { labelBeforeEdit = tier.label; });
+      input.addEventListener('input', function () {
+        tier.label = input.value.trim() || tier.key;
+        saveState();
+      });
+      input.addEventListener('change', function () {
+        var newLabel = input.value.trim() || tier.key;
+        tier.label = newLabel;
+        input.value = newLabel;
+        if (labelBeforeEdit !== null && labelBeforeEdit !== newLabel) {
+          var before = snapshotState();
+          for (var i = 0; i < before.tiers.length; i++) {
+            if (before.tiers[i].id === tier.id) before.tiers[i].label = labelBeforeEdit;
+          }
+          history.push(before);
+          trimHistory();
+          document.getElementById('undo-btn').disabled = false;
+        }
+        labelBeforeEdit = null;
+        saveState();
+      });
+      input.addEventListener('click', function (e) { e.stopPropagation(); });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+
+      labelWrap.appendChild(keyRow);
+      labelWrap.appendChild(input);
+
+      var body = document.createElement('div');
+      body.className = 'tier-body';
+      if (!visible.length) {
+        var empty = document.createElement('span');
+        empty.className = 'tier-empty';
+        empty.textContent = query.trim() && placed.length
+          ? 'По запросу в этом уровне ничего не найдено'
+          : (selected.size ? 'Кликните сюда, чтобы перенести выбранное' : 'Пусто — выберите карточку и кликните сюда или перетащите её');
+        body.appendChild(empty);
+      } else {
+        var frag = document.createDocumentFragment();
+        visible.forEach(function (id) {
+          var movie = MOVIES[id];
+          if (movie) frag.appendChild(createCard(movie));
+        });
+        body.appendChild(frag);
+      }
+
+      row.appendChild(labelWrap);
+      row.appendChild(body);
+
+      row.addEventListener('click', function (e) {
+        if (e.target.closest('.card') || e.target.closest('.tier-label-input') || e.target.closest('button')) return;
+        if (selected.size) placeSelected(tier.id);
+      });
+      row.addEventListener('dragover', function (e) {
+        if (!dragIds.length) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+        row.classList.add('is-dragover');
+      });
+      row.addEventListener('dragleave', function (e) {
+        if (e.relatedTarget && row.contains(e.relatedTarget)) return;
+        row.classList.remove('is-dragover');
+      });
+      row.addEventListener('drop', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        row.classList.remove('is-dragover');
+        var ids = dragIds.slice();
+        dragIds = [];
+        if (!ids.length) {
+          var raw = '';
+          try { raw = e.dataTransfer.getData('text/plain') || ''; } catch (err) {}
+          ids = raw ? raw.split(',').filter(Boolean).map(Number) : [];
+        }
+        clearDragHighlights();
+        if (ids.length) moveToTier(ids, tier.id);
+      });
+
+      boardEl.appendChild(row);
+    });
+  }
+
+  function renderPool() {
+    filteredPool = state.lists[POOL].filter(function (id) { return matchesQuery(MOVIES[id]); });
+    var totalPages = Math.max(1, Math.ceil(filteredPool.length / POOL_CHUNK));
+    if (poolPage > totalPages) poolPage = totalPages;
+    if (poolPage < 1) poolPage = 1;
+
+    var startIndex = (poolPage - 1) * POOL_CHUNK;
+    var shown = filteredPool.slice(startIndex, startIndex + POOL_CHUNK);
+    poolEl.textContent = '';
+    var frag = document.createDocumentFragment();
+    shown.forEach(function (id) {
+      var movie = MOVIES[id];
+      if (movie) frag.appendChild(createCard(movie));
+    });
+    poolEl.appendChild(frag);
+
+    var totalPool = state.lists[POOL].length;
+    var q = query.trim();
+    if (totalPool === 0) {
+      poolEmptyEl.hidden = false;
+      poolEmptyEl.textContent = 'Все фильмы распределены. Нажмите «Сбросить», чтобы начать заново.';
+    } else if (q && filteredPool.length === 0) {
+      poolEmptyEl.hidden = false;
+      poolEmptyEl.textContent = 'В пуле нет фильмов по запросу «' + q + '».';
+    } else {
+      poolEmptyEl.hidden = true;
+    }
+
+    renderPagination(totalPages, filteredPool.length, q);
+    updateStats(q ? filteredPool.length : totalPool, totalPool, q);
+  }
+
+  function renderPagination(totalPages, totalItems, q) {
+    paginationEl.hidden = totalItems === 0;
+    if (totalItems === 0) {
+      pageNumbersEl.textContent = '';
+      pageInfoEl.textContent = '';
+      return;
+    }
+    pageNumbersEl.textContent = '';
+    var frag = document.createDocumentFragment();
+    for (var p = 1; p <= totalPages; p++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'page-btn' + (p === poolPage ? ' is-active' : '');
+      btn.textContent = String(p);
+      btn.dataset.page = String(p);
+      btn.setAttribute('aria-label', 'Страница ' + p);
+      if (p === poolPage) btn.setAttribute('aria-current', 'page');
+      (function (pageNum) {
+        btn.addEventListener('click', function () { goToPage(pageNum); });
+      })(p);
+      frag.appendChild(btn);
+    }
+    pageNumbersEl.appendChild(frag);
+    pagePrevBtn.disabled = poolPage <= 1;
+    pageNextBtn.disabled = poolPage >= totalPages;
+    var first = (poolPage - 1) * POOL_CHUNK + 1;
+    var last = Math.min(poolPage * POOL_CHUNK, totalItems);
+    pageInfoEl.textContent = 'Показано ' + first + '–' + last + ' из ' + totalItems + (q ? ' найденных' : '') + ' · стр. ' + poolPage + ' из ' + totalPages;
+  }
+
+  function goToPage(pageNum) {
+    var totalPages = Math.max(1, Math.ceil(filteredPool.length / POOL_CHUNK));
+    var page = Math.max(1, Math.min(totalPages, pageNum));
+    if (page === poolPage) return;
+    poolPage = page;
+    renderPool();
+    updateSelectionUI();
+    if (poolZoneEl.scrollIntoView) poolZoneEl.scrollIntoView({ block: 'start' });
+  }
+
+  function updateStats(visiblePool, totalPool, q) {
+    var placed = 0;
+    state.tiers.forEach(function (t) { placed += state.lists[t.id].length; });
+    document.getElementById('pool-count').textContent = String(totalPool);
+    document.getElementById('placed-count').textContent = String(placed);
+    var counter = document.getElementById('pool-counter');
+    counter.textContent = q
+      ? 'найдено ' + visiblePool + ' из ' + totalPool
+      : String(totalPool);
+    document.getElementById('random-btn').disabled = visiblePool === 0;
+    document.getElementById('undo-btn').disabled = history.length === 0;
+  }
+
+  function updateSelectionUI() {
+    var cards = document.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) {
+      var on = selected.has(Number(cards[i].dataset.id));
+      cards[i].classList.toggle('is-selected', on);
+      cards[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var rows = document.querySelectorAll('.tier-row');
+    for (var j = 0; j < rows.length; j++) rows[j].classList.toggle('is-target', selected.size > 0);
+    poolZoneEl.classList.toggle('is-target', selected.size > 0);
+
+    var empties = document.querySelectorAll('.tier-empty');
+    for (var k = 0; k < empties.length; k++) {
+      if (query.trim()) continue;
+      empties[k].textContent = selected.size
+        ? 'Кликните сюда, чтобы перенести выбранное'
+        : 'Пусто — выберите карточку и кликните сюда или перетащите её';
+    }
+
+    selectionBarEl.hidden = selected.size === 0;
+    if (selected.size === 1) selectionCountEl.textContent = 'Выбран 1 фильм — кликните по уровню или нажмите 1–7';
+    else if (selected.size > 1) selectionCountEl.textContent = 'Выбрано фильмов: ' + selected.size + ' — кликните по уровню или нажмите 1–7';
+  }
+
+  function render() {
+    renderBoard();
+    renderPool();
+    updateSelectionUI();
+  }
+
+  function clearSelection() {
+    selected.clear();
+    updateSelectionUI();
+  }
+
+  function toggleSelect(id, additive) {
+    if (additive) {
+      if (selected.has(id)) selected.delete(id); else selected.add(id);
+    } else if (selected.has(id)) {
+      selected.delete(id);
+    } else {
+      selected.clear();
+      selected.add(id);
+    }
+    updateSelectionUI();
+  }
+
+  function moveToTier(ids, targetId) {
+    var set = new Set(ids);
+    var before = snapshotState();
+    var moved = [];
+    Object.keys(state.lists).forEach(function (listId) {
+      if (listId === targetId) return;
+      var arr = state.lists[listId];
+      var keep = [];
+      arr.forEach(function (id) {
+        if (set.has(id)) moved.push(id); else keep.push(id);
+      });
+      state.lists[listId] = keep;
+    });
+    if (!moved.length) return false;
+    moved.forEach(function (id) { state.lists[targetId].push(id); });
+    history.push(before);
+    trimHistory();
+    selected.clear();
+    saveState();
+    render();
+    if (targetId === POOL) {
+      showToast(moved.length > 1 ? 'Фильмы возвращены в пул' : 'Фильм возвращён в пул');
+    } else {
+      var tier = tierById(targetId);
+      showToast((moved.length > 1 ? 'Перенесено фильмов: ' + moved.length + ' → ' : 'Перенесено: ') + (tier ? tier.key : '') + ' · ' + (tier ? tier.label : ''));
+    }
+    return true;
+  }
+
+  function placeSelected(tierId) {
+    if (!selected.size) return;
+    moveToTier(Array.from(selected), tierId);
+  }
+
+  function moveSelectedToPool() {
+    if (!selected.size) return;
+    moveToTier(Array.from(selected), POOL);
+  }
+
+  function undo() {
+    if (!history.length) { showToast('Отменять нечего'); return; }
+    var snap = history.pop();
+    state.tiers = clone(snap.tiers);
+    state.lists = clone(snap.lists);
+    selected.clear();
+    saveState();
+    render();
+    showToast('Действие отменено');
+  }
+
+  function resetAll() {
+    var hasPlaced = false;
+    state.tiers.forEach(function (t) { if (state.lists[t.id].length) hasPlaced = true; });
+    if (!hasPlaced) { showToast('Все фильмы уже в пуле'); return; }
+    var before = snapshotState();
+    state.lists[POOL] = MOVIES.map(function (m) { return m.id; });
+    state.tiers.forEach(function (t) { state.lists[t.id] = []; });
+    history.push(before);
+    trimHistory();
+    selected.clear();
+    poolPage = 1;
+    saveState();
+    render();
+    showToast('Все фильмы возвращены в пул · Ctrl+Z — отменить');
+  }
+
+  function selectFirstMatch() {
+    if (!filteredPool.length) {
+      showToast(query.trim() ? 'В пуле нет фильмов по запросу' : 'В пуле нет фильмов');
+      return;
+    }
+    var id = filteredPool[0];
+    if (poolPage !== 1) { poolPage = 1; renderPool(); }
+    selected.clear();
+    selected.add(id);
+    updateSelectionUI();
+    var card = poolEl.querySelector('.card[data-id="' + id + '"]');
+    if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+    showToast('Выбран первый результат — нажмите 1–7 или кликните по уровню');
+  }
+
+  function clearDragHighlights() {
+    var highlighted = document.querySelectorAll('.is-dragover');
+    for (var i = 0; i < highlighted.length; i++) highlighted[i].classList.remove('is-dragover');
+  }
+
+  function setupPoolZone() {
+    poolZoneEl.addEventListener('click', function (e) {
+      if (e.target.closest('.card') || e.target.closest('button')) return;
+      if (selected.size) moveSelectedToPool();
+    });
+    poolZoneEl.addEventListener('dragover', function (e) {
+      if (!dragIds.length) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      poolZoneEl.classList.add('is-dragover');
+    });
+    poolZoneEl.addEventListener('dragleave', function (e) {
+      if (e.relatedTarget && poolZoneEl.contains(e.relatedTarget)) return;
+      poolZoneEl.classList.remove('is-dragover');
+    });
+    poolZoneEl.addEventListener('drop', function (e) {
+      e.preventDefault();
+      poolZoneEl.classList.remove('is-dragover');
+      var ids = dragIds.slice();
+      dragIds = [];
+      if (!ids.length) {
+        var raw = '';
+        try { raw = e.dataTransfer.getData('text/plain') || ''; } catch (err) {}
+        ids = raw ? raw.split(',').filter(Boolean).map(Number) : [];
+      }
+      clearDragHighlights();
+      if (ids.length) moveToTier(ids, POOL);
+    });
+  }
+
+  function placeTierByIndex(index) {
+    if (index >= 0 && index < state.tiers.length) placeSelected(state.tiers[index].id);
+  }
+
+  function handleGlobalKeydown(e) {
+    var target = e.target;
+    var isSearch = target && target.id === 'search';
+    var isEditable = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+      if (isEditable && !isSearch) return;
+      e.preventDefault();
+      undo();
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (selected.size) { e.preventDefault(); clearSelection(); return; }
+      if (isSearch && query) {
+        e.preventDefault();
+        query = '';
+        searchEl.value = '';
+        poolPage = 1;
+        render();
+        updateSelectionUI();
+        return;
+      }
+    }
+
+    if (isSearch) {
+      if (e.key === 'Enter') { e.preventDefault(); selectFirstMatch(); return; }
+      if (selected.size && /^[1-9]$/.test(e.key)) {
+        var idx = parseInt(e.key, 10) - 1;
+        if (idx >= 0 && idx < state.tiers.length) { e.preventDefault(); placeTierByIndex(idx); }
+        return;
+      }
+      if (selected.size && e.key === 'Delete') { e.preventDefault(); moveSelectedToPool(); }
+      return;
+    }
+
+    if (isEditable) return;
+
+    if (e.key === 'Enter' && query.trim() && !(target && target.tagName === 'BUTTON')) {
+      e.preventDefault();
+      selectFirstMatch();
+      return;
+    }
+
+    if (!selected.size) return;
+
+    var key = e.key.toLowerCase();
+    if (CYRILLIC_TO_LATIN[key]) key = CYRILLIC_TO_LATIN[key];
+    var tierIndex = -1;
+    if (Object.prototype.hasOwnProperty.call(LETTER_TO_INDEX, key)) tierIndex = LETTER_TO_INDEX[key];
+    if (/^[1-9]$/.test(key)) tierIndex = parseInt(key, 10) - 1;
+    if (tierIndex >= 0 && tierIndex < state.tiers.length) { e.preventDefault(); placeTierByIndex(tierIndex); return; }
+
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); moveSelectedToPool(); }
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function exportJson() {
+    var data = {
+      version: 2,
+      template: 'movies-tier-list--149921',
+      totalMovies: MOVIES.length,
+      tiers: state.tiers.map(function (t) { return { key: t.key, label: t.label }; }),
+      placements: state.tiers.map(function (t) {
+        return { tier: t.key, ids: state.lists[t.id].slice() };
+      })
+    };
+    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'movies-tier-list.json');
+    showToast('Тирлист экспортирован в JSON');
+  }
+
+  function importData(data) {
+    if (!data || typeof data !== 'object') throw new Error('bad format');
+    var base = createDefaultState();
+    if (Array.isArray(data.tiers)) {
+      data.tiers.forEach(function (rt) {
+        if (!rt || typeof rt !== 'object') return;
+        for (var i = 0; i < base.tiers.length; i++) {
+          if (base.tiers[i].key === String(rt.key || '').toUpperCase()) {
+            if (typeof rt.label === 'string' && rt.label.trim()) base.tiers[i].label = rt.label.trim().slice(0, 28);
+            break;
+          }
+        }
+      });
+    }
+    var placements = Array.isArray(data.placements) ? data.placements : null;
+    if (!placements) throw new Error('bad format');
+    var validIds = new Set(MOVIES.map(function (m) { return m.id; }));
+    var seen = new Set();
+    var newLists = {};
+    newLists[POOL] = [];
+    base.tiers.forEach(function (t) { newLists[t.id] = []; });
+    var keyToId = {};
+    base.tiers.forEach(function (t) { keyToId[t.key] = t.id; });
+    var count = 0;
+
+    placements.forEach(function (p) {
+      if (!p || typeof p !== 'object') return;
+      var key = String(p.tier || '').toUpperCase();
+      var tierId = keyToId[key];
+      if (!tierId || !Array.isArray(p.ids)) return;
+      p.ids.forEach(function (rawId) {
+        var id = Number(rawId);
+        if (!Number.isInteger(id) || !validIds.has(id) || seen.has(id)) return;
+        seen.add(id);
+        newLists[tierId].push(id);
+        count++;
+      });
+    });
+    if (!count) throw new Error('no movies');
+    MOVIES.forEach(function (m) { if (!seen.has(m.id)) newLists[POOL].push(m.id); });
+
+    var before = snapshotState();
+    state.tiers = base.tiers;
+    state.lists = newLists;
+    history.push(before);
+    trimHistory();
+    selected.clear();
+    query = '';
+    searchEl.value = '';
+    poolPage = 1;
+    saveState();
+    render();
+    updateSelectionUI();
+    showToast('Импортировано фильмов: ' + count);
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { importData(JSON.parse(String(reader.result || ''))); }
+      catch (err) { showToast('Не удалось прочитать файл: ожидается JSON экспорта'); }
+    };
+    reader.onerror = function () { showToast('Не удалось открыть файл'); };
+    reader.readAsText(file);
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+    var words = String(text).split(/\s+/).filter(Boolean);
+    var lines = [];
+    var current = '';
+    for (var i = 0; i < words.length; i++) {
+      var candidate = current ? current + ' ' + words[i] : words[i];
+      if (ctx.measureText(candidate).width <= maxWidth) current = candidate;
+      else {
+        if (current) lines.push(current);
+        current = words[i];
+        if (lines.length === maxLines) break;
+      }
+    }
+    if (current && lines.length < maxLines) lines.push(current);
+    if (lines.length === maxLines) {
+      var consumed = lines.join(' ').split(/\s+/).length;
+      if (consumed < words.length) {
+        while (lines[maxLines - 1].length > 1 && ctx.measureText(lines[maxLines - 1] + '…').width > maxWidth) {
+          lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1);
+        }
+        lines[maxLines - 1] += '…';
+      }
+    }
+    return lines;
+  }
+
+  function loadCoverImage(src) {
+    return new Promise(function (resolve) {
+      var finished = false;
+      var timer = setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        resolve(null);
+      }, 4000);
+      var img = new Image();
+      img.onload = function () {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        resolve(img);
+      };
+      img.onerror = function () {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        resolve(null);
+      };
+      img.src = src;
+    });
+  }
+
+  function loadBestCover(id) {
+    if (window.TIER_COVERS && window.TIER_COVERS[id]) {
+      return loadCoverImage(window.TIER_COVERS[id]);
+    }
+    return loadCoverImage('covers/' + String(id + 1).padStart(4, '0') + '.webp');
+  }
+
+  function exportPng() {
+    var placedRows = state.tiers.map(function (tier) {
+      return { tier: tier, ids: state.lists[tier.id].slice() };
+    });
+    var placedCount = placedRows.reduce(function (sum, r) { return sum + r.ids.length; }, 0);
+    if (!placedCount) {
+      showToast('Сначала распределите хотя бы один фильм');
+      return;
+    }
+
+    var width = 1200;
+    var pad = 40;
+    var labelW = 170;
+    var gap = 14;
+    var rowsGap = 12;
+    var headerH = 108;
+
+    function layout(metrics) {
+      var cardW = metrics.cardW, posterH = metrics.posterH, titleH = metrics.titleH, cardGap = metrics.cardGap, bodyPad = metrics.bodyPad;
+      var bodyX = pad + labelW + gap;
+      var bodyW = width - pad - bodyX;
+      var perRow = Math.max(1, Math.floor((bodyW - bodyPad * 2 + cardGap) / (cardW + cardGap)));
+      var cardH = posterH + titleH;
+      var rows = placedRows.map(function (row) {
+        var ids = row.ids;
+        var lines = Math.max(1, Math.ceil(ids.length / perRow));
+        var height = ids.length ? Math.max(96, bodyPad * 2 + lines * cardH + (lines - 1) * cardGap) : 86;
+        return { tier: row.tier, ids: ids, height: height };
+      });
+      var totalH = headerH + rows.reduce(function (sum, r) { return sum + r.height + rowsGap; }, 0) + pad - rowsGap;
+      return { cardW: cardW, posterH: posterH, titleH: titleH, cardGap: cardGap, bodyPad: bodyPad, bodyX: bodyX, bodyW: bodyW, perRow: perRow, cardH: cardH, rows: rows, totalH: totalH };
+    }
+
+    var L = layout({ cardW: 75, posterH: 112.5, titleH: 34, cardGap: 8, bodyPad: 12 });
+    if (L.totalH > 30000) {
+      L = layout({ cardW: 64, posterH: 96, titleH: 26, cardGap: 6, bodyPad: 8 });
+    }
+    var baseScale = (L.totalH * 2 <= 32000) ? 2 : 1;
+
+    var previousText = pngBtn.textContent;
+    pngBtn.disabled = true;
+    pngBtn.textContent = 'Готовлю PNG…';
+    function restoreButton() {
+      pngBtn.disabled = false;
+      pngBtn.textContent = previousText;
+    }
+
+    var allIds = [];
+    placedRows.forEach(function (r) { r.ids.forEach(function (id) { allIds.push(id); }); });
+
+    function drawBoard(canvas, scale, useHiRes, coverMap, spriteImage) {
+      canvas.width = width * scale;
+      canvas.height = L.totalH * scale;
+      if (canvas.height > 32767 || canvas.width > 32767) throw new Error('too_big');
+      var ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no_ctx');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#0f1117';
+      ctx.fillRect(0, 0, width, L.totalH);
+      ctx.fillStyle = '#f3efe6';
+      ctx.font = '700 34px Georgia, "Times New Roman", serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillText('Кино-тирлист 2060', pad, 58);
+      ctx.fillStyle = '#9ba2b5';
+      ctx.font = '400 15px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Распределено ' + placedCount + ' из ' + MOVIES.length + ' · ' + new Date().toLocaleDateString('ru-RU'), pad, 86);
+
+      var y = headerH;
+      L.rows.forEach(function (rowData) {
+        var tier = rowData.tier;
+        ctx.save();
+        roundRectPath(ctx, pad, y, width - pad * 2, rowData.height, 14);
+        ctx.clip();
+        ctx.fillStyle = '#1b1f2b';
+        ctx.fillRect(pad, y, width - pad * 2, rowData.height);
+        ctx.fillStyle = tier.color;
+        ctx.fillRect(pad, y, labelW, rowData.height);
+
+        ctx.fillStyle = tier.ink;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 32px Georgia, "Times New Roman", serif';
+        ctx.fillText(tier.key, pad + 18, y + 44);
+        ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+        var labelLines = wrapCanvasText(ctx, tier.label, labelW - 30, 2);
+        labelLines.forEach(function (line, li) { ctx.fillText(line, pad + 18, y + 68 + li * 17); });
+
+        if (!rowData.ids.length) {
+          ctx.fillStyle = '#7f879c';
+          ctx.font = '400 13px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText('Пусто', L.bodyX + L.bodyPad, y + rowData.height / 2 + 5);
+        } else {
+          rowData.ids.forEach(function (id, ci) {
+            var movie = MOVIES[id];
+            if (!movie) return;
+            var col = ci % L.perRow;
+            var line = Math.floor(ci / L.perRow);
+            var cx = L.bodyX + L.bodyPad + col * (L.cardW + L.cardGap);
+            var cy = y + L.bodyPad + line * (L.cardH + L.cardGap);
+
+            ctx.save();
+            roundRectPath(ctx, cx, cy, L.cardW, L.posterH, 7);
+            ctx.clip();
+            var hiImg = useHiRes ? coverMap[id] : null;
+            if (hiImg && hiImg.naturalWidth) {
+              try { ctx.drawImage(hiImg, cx, cy, L.cardW, L.posterH); }
+              catch (drawErr) { hiImg = null; }
+            }
+            if (!hiImg || !hiImg.naturalWidth) {
+              if (spriteImage && spriteImage.naturalWidth) {
+                var sx = (movie.col !== undefined ? movie.col : id % SPRITE_COLS) * 128;
+                var sy = (movie.row !== undefined ? movie.row : Math.floor(id / SPRITE_COLS)) * 192;
+                ctx.drawImage(spriteImage, sx, sy, 128, 192, cx, cy, L.cardW, L.posterH);
+              } else {
+                ctx.fillStyle = '#343b52';
+                ctx.fillRect(cx, cy, L.cardW, L.posterH);
+                ctx.fillStyle = 'rgba(255,255,255,.72)';
+                ctx.font = '700 ' + Math.round(L.posterH * 0.32) + 'px Georgia, "Times New Roman", serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(monogram(movie.title), cx + L.cardW / 2, cy + L.posterH / 2);
+              }
+            }
+            ctx.restore();
+
+            ctx.fillStyle = '#ebe6da';
+            ctx.font = '600 ' + Math.max(9, Math.round(L.cardW * 0.125)) + 'px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            var titleLines = wrapCanvasText(ctx, movie.title, L.cardW, 2);
+            titleLines.forEach(function (lineText, li) {
+              ctx.fillText(lineText, cx, cy + L.posterH + Math.max(12, Math.round(L.titleH * 0.48)) + li * Math.max(10, Math.round(L.titleH * 0.42)));
+            });
+          });
+        }
+        ctx.restore();
+        y += rowData.height + rowsGap;
+      });
+    }
+
+    function saveCanvas(canvas, onFail) {
+      var filename = 'movies-tier-list.png';
+      function success() {
+        restoreButton();
+        showToast('Картинка тирлиста сохранена');
+      }
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (!blob) { onFail(); return; }
+            downloadBlob(blob, filename);
+            success();
+          }, 'image/png');
+        } else {
+          var dataUrl = canvas.toDataURL('image/png');
+          var a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          success();
+        }
+      } catch (err) {
+        onFail();
+      }
+    }
+
+    function exportAttempt(useHiRes, scale, fallbackLevel) {
+      var canvas = document.createElement('canvas');
+      try {
+        drawBoard(canvas, scale, useHiRes, coverMap, spriteImage);
+      } catch (err) {
+        handleFail();
+        return;
+      }
+      saveCanvas(canvas, handleFail);
+
+      function handleFail() {
+        if (fallbackLevel === 0 && scale > 1) {
+          exportAttempt(useHiRes, 1, 1);
+        } else if (fallbackLevel < 2 && useHiRes) {
+          exportAttempt(false, 1, 2);
+        } else {
+          restoreButton();
+          showToast('Не удалось подготовить PNG');
+        }
+      }
+    }
+
+    var coverMap = {};
+    var spriteImage = null;
+
+    function hasMissingCovers() {
+      for (var k = 0; k < allIds.length; k++) {
+        var im = coverMap[allIds[k]];
+        if (!im || !im.naturalWidth) return true;
+      }
+      return false;
+    }
+
+    Promise.all(allIds.map(loadBestCover)).then(function (images) {
+      allIds.forEach(function (id, i) { coverMap[id] = images[i]; });
+
+      var useHiRes = true;
+      for (var i = 0; i < allIds.length; i++) {
+        var testImg = coverMap[allIds[i]];
+        if (testImg && testImg.naturalWidth) {
+          try {
+            var testCanvas = document.createElement('canvas');
+            testCanvas.width = 1;
+            testCanvas.height = 1;
+            testCanvas.getContext('2d').drawImage(testImg, 0, 0, 1, 1);
+            testCanvas.toDataURL('image/png');
+          } catch (taintErr) {
+            useHiRes = false;
+          }
+          break;
+        }
+      }
+
+      function finishExport() {
+        try {
+          exportAttempt(useHiRes && !spriteImage ? true : useHiRes, baseScale, 0);
+        } catch (err) {
+          restoreButton();
+          showToast('Не удалось подготовить PNG');
+        }
+      }
+
+      if (!useHiRes || hasMissingCovers()) {
+        loadCoverImage(window.TIER_SPRITE_DATA || '').then(function (spriteImg) {
+          spriteImage = spriteImg;
+          finishExport();
+        });
+      } else {
+        finishExport();
+      }
+    }).catch(function () {
+      restoreButton();
+      showToast('Не удалось подготовить PNG');
+    });
+  }
+
+  function bindStaticControls() {
+    searchEl.addEventListener('input', function () {
+      query = searchEl.value;
+      poolPage = 1;
+      render();
+      updateSelectionUI();
+    });
+
+    searchClearEl.addEventListener('click', function () {
+      query = '';
+      searchEl.value = '';
+      poolPage = 1;
+      render();
+      updateSelectionUI();
+      searchEl.focus();
+    });
+
+    document.getElementById('clear-selection').addEventListener('click', clearSelection);
+    document.getElementById('undo-btn').addEventListener('click', undo);
+    document.getElementById('reset-btn').addEventListener('click', resetAll);
+    document.getElementById('export-btn').addEventListener('click', exportJson);
+    document.getElementById('import-btn').addEventListener('click', function () {
+      document.getElementById('import-file').click();
+    });
+    document.getElementById('import-file').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      handleImportFile(file);
+      e.target.value = '';
+    });
+    pngBtn.addEventListener('click', exportPng);
+
+    pagePrevBtn.addEventListener('click', function () { goToPage(poolPage - 1); });
+    pageNextBtn.addEventListener('click', function () { goToPage(poolPage + 1); });
+
+    document.getElementById('random-btn').addEventListener('click', function () {
+      if (!filteredPool.length) { showToast('В пуле нет фильмов для случайного выбора'); return; }
+      var pos = Math.floor(Math.random() * filteredPool.length);
+      var id = filteredPool[pos];
+      var targetPage = Math.floor(pos / POOL_CHUNK) + 1;
+      if (targetPage !== poolPage) {
+        poolPage = targetPage;
+        renderPool();
+      }
+      selected.clear();
+      selected.add(id);
+      updateSelectionUI();
+      var card = poolEl.querySelector('.card[data-id="' + id + '"]');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+      showToast('Случайный фильм выбран — отправьте его в уровень');
+    });
+
+    document.addEventListener('keydown', handleGlobalKeydown);
+    document.addEventListener('dragend', function () {
+      dragIds = [];
+      clearDragHighlights();
+      var dragging = document.querySelectorAll('.card.dragging');
+      for (var i = 0; i < dragging.length; i++) dragging[i].classList.remove('dragging');
+    });
+  }
+
+  function getCoverUrl(movie) {
+    if (coverCache[movie.id]) return coverCache[movie.id];
+    if (!spriteCanvas) return '';
+    if (!scratchCanvas) {
+      scratchCanvas = document.createElement('canvas');
+      scratchCanvas.width = 64;
+      scratchCanvas.height = 96;
+      scratchCtx = scratchCanvas.getContext('2d');
+    }
+    scratchCtx.clearRect(0, 0, 64, 96);
+    scratchCtx.drawImage(spriteCanvas, movie.col * 64, movie.row * 96, 64, 96, 0, 0, 64, 96);
+    var url = scratchCanvas.toDataURL('image/webp', 0.88);
+    coverCache[movie.id] = url;
+    return url;
+  }
+
+  function flushPendingCovers() {
+    if (!spriteReady) return;
+    var batch = pendingCovers.splice(0, 120);
+    for (var i = 0; i < batch.length; i++) {
+      batch[i].img.src = getCoverUrl(batch[i].movie);
+    }
+    if (pendingCovers.length) setTimeout(flushPendingCovers, 10);
+  }
+
+  function prepareSprite() {
+    if (!window.TIER_SPRITE_DATA) return;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        spriteCanvas = document.createElement('canvas');
+        spriteCanvas.width = img.naturalWidth;
+        spriteCanvas.height = img.naturalHeight;
+        var ctx = spriteCanvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        spriteReady = true;
+        flushPendingCovers();
+      } catch (e) {
+        spriteReady = false;
+      }
+    };
+    img.src = window.TIER_SPRITE_DATA;
+  }
+
+  function init() {
+    var loaded = loadState();
+    state = loaded || createDefaultState();
+    setupPoolZone();
+    bindStaticControls();
+    render();
+    saveState();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
