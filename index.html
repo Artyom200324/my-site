@@ -1630,8 +1630,14 @@ window.TIER_MOVIE_DATA = ["12 Angry Men","Eternal Sunshine of the Spotless Mind"
       searchEl.focus();
     });
 
-    movePrevBtn.addEventListener('click', function () { shiftSelected(-1); });
-    moveNextBtn.addEventListener('click', function () { shiftSelected(1); });
+    movePrevBtn.addEventListener('click', function () {
+      shiftSelected(-1);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    });
+    moveNextBtn.addEventListener('click', function () {
+      shiftSelected(1);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    });
     document.getElementById('clear-selection').addEventListener('click', clearSelection);
     document.getElementById('undo-btn').addEventListener('click', undo);
     document.getElementById('reset-btn').addEventListener('click', resetAll);
